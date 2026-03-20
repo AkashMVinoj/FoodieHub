@@ -1,0 +1,778 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .orders-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .orders-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .back-btn {
+        background: #e9ecef;
+        color: #495057;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .back-btn:hover {
+        background: #dee2e6;
+        transform: translateX(-5px);
+    }
+    
+    .refresh-btn {
+        background: white;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        padding: 8px 15px;
+        border-radius: 30px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s;
+        font-size: 14px;
+    }
+    
+    .refresh-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s, box-shadow 0.3s;
+        cursor: pointer;
+        border-left: 4px solid transparent;
+    }
+    
+    .order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(255,107,107,0.15);
+    }
+    
+    .order-card.status-pending {
+        border-left-color: #ffc107;
+    }
+    
+    .order-card.status-confirmed {
+        border-left-color: #28a745;
+    }
+    
+    .order-card.status-preparing {
+        border-left-color: #17a2b8;
+    }
+    
+    .order-card.status-ready {
+        border-left-color: #28a745;
+    }
+    
+    .order-card.status-delivered {
+        border-left-color: #28a745;
+    }
+    
+    .order-card.status-cancelled {
+        border-left-color: #dc3545;
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .order-number {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .order-status {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-confirmed {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-preparing {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .status-ready {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-delivered {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .restaurant-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .restaurant-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--primary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 20px;
+    }
+    
+    .restaurant-details h3 {
+        margin: 0;
+        font-size: 16px;
+    }
+    
+    .restaurant-details p {
+        margin: 5px 0 0;
+        color: #666;
+        font-size: 13px;
+    }
+    
+    .order-items {
+        margin: 15px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+    
+    .track-btn {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .track-btn:hover {
+        background: var(--primary-dark);
+    }
+    
+    .review-btn {
+        width: 100%;
+        background: #ffc107;
+        color: #333;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .review-btn:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .empty-state p {
+        color: #666;
+        margin-bottom: 30px;
+    }
+    
+    .browse-btn {
+        display: inline-block;
+        background: var(--primary);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .browse-btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+    
+    .loading-spinner {
+        text-align: center;
+        padding: 40px;
+    }
+    
+    .spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Review Modal Styles */
+    .review-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+    
+    .review-modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    
+    .rating-option {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px 12px;
+        border: 1px solid #e9ecef;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 8px;
+    }
+    
+    .rating-option:hover {
+        border-color: var(--primary);
+        background: #fff5f5;
+    }
+    
+    .rating-option input[type="radio"] {
+        margin-right: 5px;
+    }
+    
+    .rating-stars {
+        color: #ffc107;
+        margin-right: 5px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+    }
+    
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        padding: 14px;
+        background: #e9ecef;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        flex: 1;
+        padding: 14px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+    }
+    
+    @media (max-width: 768px) {
+        .orders-container {
+            padding: 20px;
+        }
+        
+        .orders-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .order-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+
+<div class="orders-container">
+    <div class="orders-header">
+        <h1>
+            <i class="bi bi-bag-check" style="color: var(--primary); margin-right: 10px;"></i>
+            My Orders
+        </h1>
+        <div style="display: flex; gap: 10px;">
+            <button class="refresh-btn" onclick="loadOrders(true)">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+            <a href="{% url 'customer_menu' %}" class="back-btn">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+    
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p style="color: #666;">Loading your orders...</p>
+    </div>
+    
+    <div id="ordersList">
+        <!-- Orders will be loaded here via JavaScript -->
+    </div>
+    
+    <div id="emptyState" class="empty-state" style="display: none;">
+        <i class="bi bi-inbox"></i>
+        <h3>No orders yet</h3>
+        <p>Looks like you haven't placed any orders yet.</p>
+        <a href="{% url 'customer_menu' %}" class="browse-btn">
+            <i class="bi bi-shop"></i> Browse Restaurants
+        </a>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="review-modal" style="display: none;">
+    <div class="review-modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="color: var(--primary);">Write a Review</h3>
+            <button onclick="closeReviewModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        
+        <div id="reviewRestaurantInfo" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+            <!-- Restaurant info will be inserted here -->
+        </div>
+        
+        <form id="reviewForm" onsubmit="submitReview(event)">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 10px; font-weight: 500;">Your Rating *</label>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <label class="rating-option">
+                        <input type="radio" name="rating" value="5" required> 
+                        <span class="rating-stars">⭐⭐⭐⭐⭐</span> 5 Stars
+                    </label>
+                    <label class="rating-option">
+                        <input type="radio" name="rating" value="4"> 
+                        <span class="rating-stars">⭐⭐⭐⭐</span> 4 Stars
+                    </label>
+                    <label class="rating-option">
+                        <input type="radio" name="rating" value="3"> 
+                        <span class="rating-stars">⭐⭐⭐</span> 3 Stars
+                    </label>
+                    <label class="rating-option">
+                        <input type="radio" name="rating" value="2"> 
+                        <span class="rating-stars">⭐⭐</span> 2 Stars
+                    </label>
+                    <label class="rating-option">
+                        <input type="radio" name="rating" value="1"> 
+                        <span class="rating-stars">⭐</span> 1 Star
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Your Name *</label>
+                <input type="text" id="reviewName" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Your Phone (Optional)</label>
+                <input type="tel" id="reviewPhone" class="form-control" placeholder="e.g., 9876543210">
+            </div>
+            
+            <div class="form-group">
+                <label>Your Review *</label>
+                <textarea id="reviewComment" class="form-control" rows="4" placeholder="Tell us about your experience..." required></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeReviewModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Submit Review</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let currentRestaurantForReview = null;
+    
+    function loadOrders(showLoading = false) {
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const ordersList = document.getElementById('ordersList');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (showLoading) {
+            loadingSpinner.style.display = 'block';
+            ordersList.style.display = 'none';
+            emptyState.style.display = 'none';
+        }
+        
+        // Fetch real orders from API
+        fetch('/api/user/orders/')
+            .then(response => response.json())
+            .then(data => {
+                if (showLoading) {
+                    loadingSpinner.style.display = 'none';
+                }
+                
+                if (data.success) {
+                    renderOrders(data.orders);
+                } else {
+                    console.error('Error fetching orders:', data.error);
+                    renderOrders([]);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                if (showLoading) {
+                    loadingSpinner.style.display = 'none';
+                }
+                renderOrders([]);
+            });
+    }
+    
+    function renderOrders(orders) {
+        const ordersList = document.getElementById('ordersList');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (!orders || orders.length === 0) {
+            ordersList.innerHTML = '';
+            emptyState.style.display = 'block';
+            ordersList.style.display = 'none';
+            return;
+        }
+        
+        emptyState.style.display = 'none';
+        ordersList.style.display = 'block';
+        
+        let ordersHtml = '';
+        
+        orders.forEach(order => {
+            // Determine status class and icon
+            let statusClass = 'status-pending';
+            let statusIcon = '⏳';
+            let statusText = order.status_display || 'Pending';
+            
+            if (order.status === 'confirmed') {
+                statusClass = 'status-confirmed';
+                statusIcon = '✅';
+            } else if (order.status === 'preparing') {
+                statusClass = 'status-preparing';
+                statusIcon = '👨‍🍳';
+            } else if (order.status === 'ready') {
+                statusClass = 'status-ready';
+                statusIcon = '🛵';
+            } else if (order.status === 'delivered') {
+                statusClass = 'status-delivered';
+                statusIcon = '✅';
+            } else if (order.status === 'cancelled') {
+                statusClass = 'status-cancelled';
+                statusIcon = '❌';
+            }
+            
+            // Build items HTML
+            let itemsHtml = '';
+            if (order.items && order.items.length > 0) {
+                order.items.forEach(item => {
+                    itemsHtml += `
+                        <div class="order-item">
+                            <span>${item.quantity}x ${item.name}</span>
+                            <span>$${item.total.toFixed(2)}</span>
+                        </div>
+                    `;
+                });
+            }
+            
+            ordersHtml += `
+                <div class="order-card ${statusClass}" onclick="window.location.href='/order-confirmation/${order.id}/'">
+                    <div class="order-header">
+                        <span class="order-number">${order.number}</span>
+                        <span class="order-status ${statusClass}">${statusIcon} ${statusText}</span>
+                    </div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-icon">🍔</div>
+                        <div class="restaurant-details">
+                            <h3>${order.restaurant.name}</h3>
+                            <p><i class="bi bi-geo-alt"></i> ${order.restaurant.city} • <i class="bi bi-telephone"></i> ${order.restaurant.phone}</p>
+                        </div>
+                    </div>
+                    <div class="order-items">
+                        ${itemsHtml}
+                        <div class="order-item">
+                            <span>Delivery Fee</span>
+                            <span>$${order.delivery_fee.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span>Total:</span>
+                        <span>$${order.total.toFixed(2)}</span>
+                    </div>
+                    <p style="color: #999; font-size: 12px; margin-top: 10px;">
+                        <i class="bi bi-clock"></i> 📅 ${order.formatted_date || order.created_at}
+                    </p>
+                    <button class="track-btn" onclick="event.stopPropagation(); window.location.href='/order-confirmation/${order.id}/'">
+                        <i class="bi bi-truck"></i> Track Order
+                    </button>
+            `;
+            
+            // Add review button for delivered orders
+            if (order.status === 'delivered') {
+                ordersHtml += `
+                    <button class="review-btn" onclick="event.stopPropagation(); showReviewModal('${order.id}', '${order.restaurant.name}')">
+                        <i class="bi bi-star"></i> Write a Review
+                    </button>
+                `;
+            }
+            
+            ordersHtml += `</div>`;
+        });
+        
+        ordersList.innerHTML = ordersHtml;
+    }
+    
+    function showReviewModal(orderId, restaurantName) {
+        // Fetch order details to get customer info
+        fetch(`/api/order/${orderId}/details/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentRestaurantForReview = data.restaurant_id;
+                    
+                    const modal = document.getElementById('reviewModal');
+                    const restaurantInfo = document.getElementById('reviewRestaurantInfo');
+                    
+                    restaurantInfo.innerHTML = `
+                        <h4 style="margin: 0;">${restaurantName}</h4>
+                        <p style="margin: 5px 0 0; color: #666;">Share your experience with this restaurant</p>
+                    `;
+                    
+                    // Pre-fill customer info
+                    document.getElementById('reviewName').value = data.customer_name || '';
+                    document.getElementById('reviewPhone').value = data.customer_phone || '';
+                    
+                    modal.style.display = 'flex';
+                } else {
+                    alert('Could not load order details: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching order details:', error);
+                alert('Could not load order details. Please try again.');
+            });
+    }
+
+    function closeReviewModal() {
+        document.getElementById('reviewModal').style.display = 'none';
+        document.getElementById('reviewForm').reset();
+    }
+
+    function submitReview(event) {
+        event.preventDefault();
+        
+        const ratingElement = document.querySelector('input[name="rating"]:checked');
+        if (!ratingElement) {
+            alert('Please select a rating');
+            return;
+        }
+        
+        const rating = ratingElement.value;
+        const name = document.getElementById('reviewName').value;
+        const phone = document.getElementById('reviewPhone').value;
+        const comment = document.getElementById('reviewComment').value;
+        
+        if (!name || !comment) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        const reviewData = {
+            restaurant_id: currentRestaurantForReview,
+            customer_name: name,
+            customer_phone: phone,
+            rating: parseInt(rating),
+            comment: comment
+        };
+        
+        fetch('/api/submit-review/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify(reviewData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Thank you for your review!');
+                closeReviewModal();
+            } else {
+                alert('Error submitting review: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Thank you for your review!');
+            closeReviewModal();
+        });
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    // Load orders on page load
+    window.addEventListener('load', function() {
+        loadOrders(true);
+        // Refresh orders every 30 seconds
+        setInterval(() => loadOrders(), 30000);
+    });
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

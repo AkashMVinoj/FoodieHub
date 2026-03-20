@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .payment-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .payment-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .payment-header h2 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .order-summary {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .order-summary h4 {
+        color: var(--primary);
+        margin-bottom: 15px;
+    }
+    
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+    
+    .total-amount {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        text-align: center;
+        margin: 20px 0;
+    }
+    
+    .razorpay-payment-button {
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 18px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .razorpay-payment-button:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255,107,107,0.3);
+    }
+    
+    .payment-methods {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 25px 0;
+        flex-wrap: wrap;
+    }
+    
+    .payment-method-badge {
+        padding: 8px 15px;
+        background: #f8f9fa;
+        border-radius: 30px;
+        font-size: 14px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .secure-badge {
+        text-align: center;
+        margin-top: 20px;
+        color: #28a745;
+        font-size: 14px;
+    }
+    
+    .secure-badge i {
+        margin-right: 5px;
+    }
+</style>
+
+<div class="payment-container">
+    <div class="payment-header">
+        <i class="bi bi-shield-lock" style="font-size: 48px; color: var(--primary);"></i>
+        <h2>Secure Payment</h2>
+        <p class="text-muted">Complete your payment to confirm order</p>
+    </div>
+    
+    <div class="order-summary">
+        <h4>Order Summary</h4>
+        <div class="summary-item">
+            <span>Order Number:</span>
+            <strong>{{ order.order_number }}</strong>
+        </div>
+        <div class="summary-item">
+            <span>Restaurant:</span>
+            <strong>{{ order.restaurant.name }}</strong>
+        </div>
+        <div class="summary-item">
+            <span>Items:</span>
+            <strong>{{ order.items.count }} item(s)</strong>
+        </div>
+        <div class="summary-item">
+            <span>Subtotal:</span>
+            <span>₹{{ order.subtotal }}</span>
+        </div>
+        <div class="summary-item">
+            <span>Delivery Fee:</span>
+            <span>₹{{ order.delivery_fee }}</span>
+        </div>
+    </div>
+    
+    <div class="total-amount">
+        ₹{{ order.total }}
+    </div>
+    
+    <div class="payment-methods">
+        <span class="payment-method-badge"><i class="bi bi-credit-card"></i> Card</span>
+        <span class="payment-method-badge"><i class="bi bi-bank"></i> UPI</span>
+        <span class="payment-method-badge"><i class="bi bi-wallet"></i> Wallet</span>
+        <span class="payment-method-badge"><i class="bi bi-phone"></i> NetBanking</span>
+    </div>
+    
+    <form action="{{ callback_url }}" method="POST">
+        {% csrf_token %}
+        <script
+            src="https://checkout.razorpay.com/v1/checkout.js"
+            data-key="{{ razorpay_key_id }}"
+            data-amount="{{ amount }}"
+            data-currency="{{ currency }}"
+            data-order_id="{{ razorpay_order_id }}"
+            data-buttontext="Pay ₹{{ order.total }}"
+            data-name="FoodieExpress"
+            data-description="Order #{{ order.order_number }}"
+            data-image="{% static 'images/logo.png' %}"
+            data-prefill.name="{{ order.customer_name }}"
+            data-prefill.contact="{{ order.customer_phone }}"
+            data-theme.color="{{ primary }}"
+        ></script>
+        <input type="hidden" custom="Hidden Element" name="hidden">
+    </form>
+    
+    <div class="secure-badge">
+        <i class="bi bi-shield-check"></i> Your payment is secure with 128-bit encryption
+    </div>
+</div>
+{% endblock %}

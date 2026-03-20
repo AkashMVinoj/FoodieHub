@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Status - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .status-container {
+        max-width: 600px;
+        margin: 60px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .pending-icon {
+        width: 100px;
+        height: 100px;
+        background: #ffc107;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        margin: 0 auto 30px;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(255,193,7,0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 20px rgba(255,193,7,0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(255,193,7,0);
+        }
+    }
+    
+    .order-number {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 20px 0;
+    }
+    
+    .status-message {
+        background: #fff3cd;
+        color: #856404;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .restaurant-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin: 20px 0;
+    }
+    
+    .btn-refresh {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s;
+    }
+    
+    .btn-refresh:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+    
+    .btn-refresh:active {
+        transform: translateY(0);
+    }
+    
+    .btn-refresh:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .hidden-order-id {
+        display: none;
+    }
+</style>
+
+<div class="status-container">
+    <!-- Store order ID in a data attribute for JavaScript -->
+    <div id="orderData" data-order-id="{{ order.id }}" class="hidden-order-id"></div>
+    
+    <div class="pending-icon">
+        <i class="bi bi-clock-history"></i>
+    </div>
+    
+    <h1>Order Placed!</h1>
+    <p>Waiting for restaurant confirmation</p>
+    
+    <div class="order-number">
+        Order #{{ order.order_number }}
+    </div>
+    
+    <div class="restaurant-info">
+        <div style="width: 50px; height: 50px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+            🍔
+        </div>
+        <div style="text-align: left;">
+            <h3 style="margin: 0;">{{ order.restaurant.name }}</h3>
+            <p style="margin: 5px 0 0; color: #666;">{{ order.restaurant.phone }}</p>
+        </div>
+    </div>
+    
+    <div class="status-message">
+        <i class="bi bi-info-circle"></i>
+        <p style="margin: 10px 0 0;">The restaurant has been notified. You can proceed to payment once they confirm your order.</p>
+    </div>
+    
+    <div id="orderStatus" style="margin: 20px 0;">
+        <p>Current Status: <strong id="statusText">⏳ Pending Restaurant Confirmation</strong></p>
+    </div>
+    
+    <button class="btn-refresh" id="refreshBtn" onclick="checkOrderStatus()">
+        <i class="bi bi-arrow-clockwise"></i> Check Status
+    </button>
+</div>
+
+<script>
+    (function() {
+        'use strict';
+        
+        // Get order ID from data attribute (safer than direct template insertion)
+        const orderDataElement = document.getElementById('orderData');
+        const orderId = orderDataElement ? orderDataElement.dataset.orderId : null;
+        
+        if (!orderId) {
+            console.error('Order ID not found');
+            document.body.innerHTML = '<div style="color: red; padding: 20px;">Error: Order ID not found</div>';
+            return;
+        }
+        
+        console.log('Order ID:', orderId); // Debug log
+        
+        let isChecking = false;
+        let intervalId = null;
+
+        // Make function available globally for onclick
+        window.checkOrderStatus = function() {
+            // Prevent multiple simultaneous requests
+            if (isChecking) return;
+            
+            isChecking = true;
+            const refreshBtn = document.getElementById('refreshBtn');
+            const originalText = refreshBtn.innerHTML;
+            
+            // Show loading state
+            refreshBtn.innerHTML = '<span class="loading-spinner"></span> Checking...';
+            refreshBtn.disabled = true;
+            
+            fetch(`/api/order/${orderId}/status/`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Status response:', data); // Debug log
+                    
+                    if (data.success) {
+                        updateStatusDisplay(data.status);
+                        
+                        if (data.status === 'confirmed') {
+                            // Restaurant accepted - redirect to payment
+                            window.location.href = `/payment/${orderId}/`;
+                        } else if (data.status === 'rejected') {
+                            alert('Sorry, the restaurant has rejected your order. Please try another restaurant.');
+                            window.location.href = '{% url "customer_menu" %}';
+                        }
+                    } else {
+                        console.error('Error from server:', data.error);
+                        showTemporaryMessage('Error checking status. Will retry automatically.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking order status:', error);
+                    showTemporaryMessage('Connection error. Retrying...');
+                })
+                .finally(() => {
+                    // Reset button state
+                    refreshBtn.innerHTML = originalText;
+                    refreshBtn.disabled = false;
+                    isChecking = false;
+                });
+        };
+        
+        function updateStatusDisplay(status) {
+            const statusElement = document.getElementById('statusText');
+            const statusMessages = {
+                'pending': '⏳ Pending Restaurant Confirmation',
+                'confirmed': '✅ Restaurant Accepted - Redirecting to payment...',
+                'rejected': '❌ Order Rejected',
+                'preparing': '👨‍🍳 Restaurant is preparing your order',
+                'ready': '🛵 Order is ready for pickup',
+                'delivered': '✅ Order Delivered'
+            };
+            
+            if (statusElement && statusMessages[status]) {
+                statusElement.textContent = statusMessages[status];
+            }
+        }
+        
+        function showTemporaryMessage(message) {
+            const statusDiv = document.getElementById('orderStatus');
+            const originalContent = statusDiv.innerHTML;
+            
+            statusDiv.innerHTML = `
+                <p style="color: #666; background: #f8f9fa; padding: 10px; border-radius: 5px;">
+                    <i class="bi bi-info-circle"></i> ${message}
+                </p>
+            `;
+            
+            // Restore original after 3 seconds
+            setTimeout(() => {
+                statusDiv.innerHTML = originalContent;
+            }, 3000);
+        }
+        
+        // Auto-check every 10 seconds
+        function startAutoCheck() {
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+            intervalId = setInterval(window.checkOrderStatus, 10000);
+        }
+        
+        // Stop auto-check when leaving the page
+        window.addEventListener('beforeunload', function() {
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+        });
+        
+        // Start auto-check on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoCheck();
+        });
+        
+    })();
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

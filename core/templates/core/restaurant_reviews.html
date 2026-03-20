@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load core_extras %}
+
+{% block title %}Reviews - {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .reviews-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .reviews-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .back-btn {
+        background: #e9ecef;
+        color: #495057;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .back-btn:hover {
+        background: #dee2e6;
+        transform: translateX(-5px);
+    }
+    
+    .rating-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+    
+    .average-rating {
+        text-align: center;
+        min-width: 150px;
+    }
+    
+    .average-rating .number {
+        font-size: 48px;
+        font-weight: 700;
+        color: var(--primary);
+        line-height: 1;
+    }
+    
+    .average-rating .stars {
+        color: #ffc107;
+        font-size: 20px;
+        margin: 10px 0;
+    }
+    
+    .average-rating .total {
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .rating-bars {
+        flex: 1;
+        min-width: 250px;
+    }
+    
+    .rating-bar-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+    
+    .rating-bar-item .star-label {
+        width: 50px;
+        color: #666;
+    }
+    
+    .rating-bar-item .bar {
+        flex: 1;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .rating-bar-item .fill {
+        height: 100%;
+        background: #ffc107;
+    }
+    
+    .rating-bar-item .count {
+        width: 40px;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .review-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+    }
+    
+    .review-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(255,107,107,0.1);
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .reviewer-info h4 {
+        margin: 0;
+        font-size: 16px;
+        color: #333;
+    }
+    
+    .reviewer-info p {
+        margin: 5px 0 0;
+        color: #666;
+        font-size: 12px;
+    }
+    
+    .review-rating {
+        color: #ffc107;
+        font-size: 16px;
+    }
+    
+    .review-comment {
+        color: #333;
+        line-height: 1.6;
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+    
+    .review-date {
+        color: #999;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .empty-state p {
+        color: #666;
+        margin-bottom: 0;
+    }
+    
+    @media (max-width: 768px) {
+        .reviews-container {
+            padding: 20px;
+        }
+        
+        .reviews-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .rating-summary {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .rating-bars {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="reviews-container">
+    <div class="reviews-header">
+        <h1>
+            <i class="bi bi-star" style="color: var(--primary); margin-right: 10px;"></i>
+            Customer Reviews
+        </h1>
+        <a href="{% url 'restaurant_dashboard' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    {% if reviews %}
+    <div class="rating-summary">
+        <div class="average-rating">
+            <div class="number">{{ avg_rating|floatformat:1 }}</div>
+            <div class="stars">
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= avg_rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </div>
+            <div class="total">{{ reviews|length }} review{{ reviews|length|pluralize }}</div>
+        </div>
+        <div class="rating-bars">
+            {% for i in "54321"|make_list %}
+            <div class="rating-bar-item">
+                <span class="star-label">{{ i }} ★</span>
+                <div class="bar">
+                    {% with count=rating_counts|get_item:i %}
+                    <div class="fill"style="width: {% if reviews|length > 0 %}{% widthratio count reviews|length 100 %}{% else %}0{% endif %}%"></div>
+                    {% endwith %}
+                </div>
+                <span class="count">{{ rating_counts|get_item:i }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="reviews-list">
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-header">
+                <div class="reviewer-info">
+                    <h4>{{ review.customer_name }}</h4>
+                    {% if review.customer_phone %}
+                    <p>{{ review.customer_phone }}</p>
+                    {% endif %}
+                </div>
+                <div class="review-rating">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="review-comment">
+                {{ review.comment }}
+            </div>
+            <div class="review-date">
+                <i class="bi bi-clock"></i>
+                {{ review.created_at|date:"F j, Y" }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-star"></i>
+        <h3>No reviews yet</h3>
+        <p>Your restaurant doesn't have any reviews yet.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

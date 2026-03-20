@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .orders-container {
+        max-width: 800px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .order-number {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .order-status {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #cce5ff; color: #004085; }
+    .status-preparing { background: #d1ecf1; color: #0c5460; }
+    .status-delivered { background: #d4edda; color: #155724; }
+    
+    .order-details {
+        padding: 15px 0;
+    }
+    
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        color: #666;
+    }
+    
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+</style>
+
+<div class="orders-container">
+    <h1 style="margin-bottom: 30px;">Your Orders</h1>
+    
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <span class="order-number">{{ order.order_number }}</span>
+                <span class="order-status status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+            <div class="order-details">
+                <p style="margin: 0 0 10px; color: #666;">
+                    <strong>{{ order.restaurant.name }}</strong> • {{ order.created_at|date:"M d, Y h:i A" }}
+                </p>
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    <span>{{ item.quantity }}x {{ item.item_name }}</span>
+                    <span>${{ item.total }}</span>
+                </div>
+                {% endfor %}
+                <div class="order-total">
+                    <span>Total:</span>
+                    <span>${{ order.total }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <i class="bi bi-inbox" style="font-size: 64px; color: #ccc;"></i>
+            <h3 style="margin: 20px 0;">No orders yet</h3>
+            <p style="color: #666;">Start ordering from your favorite restaurants!</p>
+            <a href="{% url 'customer_menu' %}" class="btn-primary" style="display: inline-block; margin-top: 20px;">Browse Restaurants</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

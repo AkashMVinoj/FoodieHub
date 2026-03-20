@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Menu Item - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    /* Same styles as add form */
+    .form-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-header h1 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #ff6b6b;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 15px 0;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .btn-primary {
+        flex: 1;
+        background: #ff6b6b;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255,107,107,0.3);
+    }
+    
+    .btn-secondary {
+        flex: 1;
+        background: #e9ecef;
+        color: #495057;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+    }
+    
+    .image-preview {
+        margin-top: 10px;
+        max-width: 200px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1>
+            <i class="bi bi-pencil" style="color: #ff6b6b; margin-right: 10px;"></i>
+            Edit Menu Item
+        </h1>
+        <p>Update your menu item details</p>
+    </div>
+    
+    <form method="POST" action="{% url 'restaurant_menu_edit' item.id %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Item Name</label>
+                <input type="text" name="name" class="form-control" value="{{ item.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Price ($)</label>
+                <input type="number" name="price" step="0.01" class="form-control" value="{{ item.price }}" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>Category</label>
+            <select name="category" class="form-control" required>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category.id == item.category.id %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="3">{{ item.description }}</textarea>
+        </div>
+        
+        <div class="checkbox-group">
+            <input type="checkbox" name="is_available" id="is_available" {% if item.is_available %}checked{% endif %}>
+            <label for="is_available">Item is available</label>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Item</button>
+            <a href="{% url 'restaurant_menu' %}" class="btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

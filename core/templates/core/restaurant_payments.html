@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payments - {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .payments-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .payments-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .payments-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .back-btn {
+        background: #e9ecef;
+        color: #495057;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .back-btn:hover {
+        background: #dee2e6;
+        transform: translateX(-5px);
+    }
+    
+    .coming-soon {
+        background: white;
+        border-radius: 20px;
+        padding: 60px 40px;
+        text-align: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .coming-soon i {
+        font-size: 80px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .coming-soon h2 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .coming-soon p {
+        color: #666;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+</style>
+
+<div class="payments-container">
+    <div class="payments-header">
+        <h1>
+            <i class="bi bi-credit-card" style="color: var(--primary); margin-right: 10px;"></i>
+            Payments
+        </h1>
+        <a href="{% url 'restaurant_dashboard' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    <div class="coming-soon">
+        <i class="bi bi-wallet2"></i>
+        <h2>Payments Coming Soon</h2>
+        <p>We're working on integrating secure payment processing for restaurants.</p>
+        <p style="font-size: 14px; color: #999;">Soon you'll be able to manage payouts and view transaction history.</p>
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

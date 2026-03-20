@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Success - FoodieExpress{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 60px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center;">
+    <div style="width: 80px; height: 80px; background: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px;">
+        <i class="bi bi-check-lg" style="font-size: 40px; color: white;"></i>
+    </div>
+    <h2 style="color: #333; margin-bottom: 15px;">Payment Successful!</h2>
+    <p style="color: #666; margin-bottom: 25px;">Your order #{{ order.order_number }} has been confirmed.</p>
+    <a href="{% url 'order_confirmation' order.id %}" class="btn-primary" style="display: inline-block; padding: 12px 30px; text-decoration: none;">View Order</a>
+</div>
+{% endblock %}

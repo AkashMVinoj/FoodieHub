@@ -1,0 +1,595 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Menu Item - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #ff6b6b;
+        --primary-dark: #ff5252;
+    }
+    
+    .form-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .form-header h1 {
+        color: #333;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 28px;
+    }
+    
+    .form-header p {
+        color: #6c757d;
+        font-size: 16px;
+    }
+    
+    .welcome-message {
+        background: #fff5f5;
+        padding: 10px 15px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        color: var(--primary);
+        font-weight: 500;
+        text-align: center;
+        border-left: 4px solid var(--primary);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+        font-size: 14px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        font-size: 15px;
+        transition: all 0.3s;
+        background: #f8f9fa;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(255,107,107,0.1);
+        background: white;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    
+    .price-input-group {
+        display: flex;
+        align-items: center;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+    
+    .price-input-group .currency-symbol {
+        background: #e9ecef;
+        padding: 12px 15px;
+        font-weight: 600;
+        color: #495057;
+        border-right: 2px solid #dee2e6;
+    }
+    
+    .price-input-group input {
+        flex: 1;
+        border: none;
+        padding: 12px 15px;
+        outline: none;
+        background: transparent;
+    }
+    
+    .price-input-group input:focus {
+        background: white;
+    }
+    
+    /* Image Upload Styles */
+    .image-upload-container {
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .image-preview-wrapper {
+        width: 100%;
+        max-width: 300px;
+        margin: 0 auto 15px;
+        border: 2px dashed #e9ecef;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .image-preview-wrapper:hover {
+        border-color: var(--primary);
+        background: #fff5f5;
+    }
+    
+    .image-preview {
+        width: 100%;
+        max-height: 200px;
+        object-fit: contain;
+        display: none;
+        border-radius: 10px;
+    }
+    
+    .image-preview.show {
+        display: block;
+    }
+    
+    .upload-placeholder {
+        padding: 30px 0;
+    }
+    
+    .upload-placeholder i {
+        font-size: 48px;
+        color: #ccc;
+        margin-bottom: 10px;
+    }
+    
+    .upload-placeholder p {
+        color: #6c757d;
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .upload-placeholder small {
+        color: #999;
+        font-size: 12px;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    .upload-btn {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .upload-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .remove-image-btn {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.3s;
+    }
+    
+    .remove-image-btn:hover {
+        background: #c82333;
+    }
+    
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--primary);
+    }
+    
+    .checkbox-group label {
+        margin: 0;
+        cursor: pointer;
+        font-weight: 500;
+        color: #495057;
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .btn-primary {
+        flex: 1;
+        background: var(--primary);
+        color: white;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255,107,107,0.3);
+    }
+    
+    .btn-secondary {
+        flex: 1;
+        background: #e9ecef;
+        color: #495057;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-secondary:hover {
+        background: #dee2e6;
+        color: #212529;
+        transform: translateY(-2px);
+    }
+    
+    .required-field::after {
+        content: " *";
+        color: var(--primary);
+        font-weight: bold;
+    }
+    
+    .category-hint {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 8px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .category-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        background: #e9ecef;
+        border-radius: 20px;
+        font-size: 11px;
+        color: #495057;
+        font-weight: 500;
+    }
+    
+    /* Alert Styles */
+    .alert {
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+    }
+    
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+    }
+    
+    .alert-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border-left: 4px solid #17a2b8;
+    }
+    
+    .btn-close {
+        background: transparent;
+        border: none;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        margin-left: auto;
+    }
+    
+    @media (max-width: 768px) {
+        .form-container {
+            margin: 20px;
+            padding: 20px;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-header h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="form-container">
+    <div class="form-header">
+        <h1>
+            <i class="bi bi-plus-circle" style="color: var(--primary); margin-right: 10px;"></i>
+            Add New Menu Item
+        </h1>
+        <p>Add a delicious new item to your restaurant menu</p>
+    </div>
+    
+    <!-- Welcome Message -->
+    <div class="welcome-message">
+        <i class="bi bi-person-circle"></i> Welcome back, {{ restaurant.name|default:"Restaurant" }}!
+    </div>
+    
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="alert">
+                <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'error' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'">×</button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="POST" action="{% url 'restaurant_menu_add' %}" id="addItemForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Item Name -->
+        <div class="form-group">
+            <label class="required-field">Item Name</label>
+            <input type="text" name="name" id="itemName" class="form-control" 
+                   placeholder="e.g., Fresh Orange Juice, Chicken Burger" 
+                   value="{{ request.POST.name }}" required>
+        </div>
+        
+        <!-- Category Selection -->
+        <div class="form-group">
+            <label class="required-field">Category</label>
+            <select name="category" id="itemCategory" class="form-control" required>
+                <option value="">-- Select a Category --</option>
+                
+                {% if categories %}
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" 
+                                {% if request.POST.category == category.id|stringformat:"s" %}selected{% endif %}>
+                            {{ category.friendly_name|default:category.name }}
+                        </option>
+                    {% endfor %}
+                {% else %}
+                    <option value="" disabled>No categories available. Please add categories first.</option>
+                {% endif %}
+            </select>
+            <div class="category-hint">
+                <span class="category-badge">🥤 Juices</span>
+                <span class="category-badge">🥛 Shakes</span>
+                <span class="category-badge">☕ Coffee</span>
+                <span class="category-badge">🍔 Burgers</span>
+                <span class="category-badge">🍕 Pizza</span>
+            </div>
+        </div>
+        
+        <!-- Price - Manual Entry -->
+        <div class="form-group">
+            <label class="required-field">Price ($)</label>
+            <div class="price-input-group">
+                <span class="currency-symbol">$</span>
+                <input type="number" name="price" id="itemPrice" 
+                       step="0.01" min="0.01" value="{{ request.POST.price|default:'' }}" 
+                       class="form-control" placeholder="0.00" required>
+            </div>
+            <small style="color: #6c757d; display: block; margin-top: 5px;">
+                <i class="bi bi-info-circle"></i> Enter price in USD (e.g., 4.99, 12.50, 8.99)
+            </small>
+        </div>
+        
+        <!-- Image Upload Section -->
+        <div class="image-upload-container">
+            <label class="required-field">Item Image</label>
+            <div class="image-preview-wrapper" onclick="document.getElementById('imageInput').click()">
+                <img id="imagePreview" class="image-preview" src="#" alt="Preview">
+                <div id="uploadPlaceholder" class="upload-placeholder">
+                    <i class="bi bi-cloud-upload"></i>
+                    <p>Click to upload an image</p>
+                    <small>PNG, JPG, JPEG (Max 5MB)</small>
+                </div>
+            </div>
+            
+            <input type="file" id="imageInput" name="image" class="file-input" 
+                   accept="image/png, image/jpeg, image/jpg" onchange="previewImage(this)">
+            
+            <div style="text-align: center;">
+                <button type="button" class="upload-btn" onclick="document.getElementById('imageInput').click()">
+                    <i class="bi bi-cloud-upload"></i> Choose Image
+                </button>
+                <button type="button" id="removeImageBtn" class="remove-image-btn" style="display: none;" onclick="removeImage()">
+                    <i class="bi bi-trash"></i> Remove Image
+                </button>
+            </div>
+        </div>
+        
+        <!-- Description -->
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" id="itemDescription" class="form-control" 
+                      rows="3" placeholder="Describe your item... (optional)">{{ request.POST.description }}</textarea>
+        </div>
+        
+        <!-- Availability Checkbox -->
+        <div class="checkbox-group">
+            <input type="checkbox" name="is_available" id="is_available" 
+                   {% if request.POST.is_available or not request.POST %}checked{% endif %}>
+            <label for="is_available">This item is currently available for ordering</label>
+        </div>
+        
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                <i class="bi bi-check-lg"></i> Add Item
+            </button>
+            <a href="{% url 'restaurant_menu' %}" class="btn-secondary">
+                <i class="bi bi-x-lg"></i> Cancel
+            </a>
+        </div>
+    </form>
+    
+    <!-- Quick Tips -->
+    <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 12px;">
+        <h6 style="color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <i class="bi bi-lightbulb"></i> Quick Tips:
+        </h6>
+        <ul style="color: #6c757d; font-size: 13px; margin: 0; padding-left: 20px;">
+            <li>Use clear, descriptive names for your items</li>
+            <li>Add enticing descriptions to attract customers</li>
+            <li>High-quality images increase orders by 30%</li>
+            <li>Set competitive prices based on market rates</li>
+            <li>You can edit or delete items anytime from the menu manager</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('uploadPlaceholder');
+        const removeBtn = document.getElementById('removeImageBtn');
+        
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            
+            // Check file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File is too large. Maximum size is 5MB.');
+                input.value = '';
+                return;
+            }
+            
+            // Check file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file (PNG, JPG, JPEG)');
+                input.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.classList.add('show');
+                placeholder.style.display = 'none';
+                removeBtn.style.display = 'inline-flex';
+            }
+            
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    function removeImage() {
+        const input = document.getElementById('imageInput');
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('uploadPlaceholder');
+        const removeBtn = document.getElementById('removeImageBtn');
+        
+        input.value = '';
+        preview.src = '#';
+        preview.classList.remove('show');
+        placeholder.style.display = 'block';
+        removeBtn.style.display = 'none';
+    }
+    
+    // Form validation
+    document.getElementById('addItemForm').addEventListener('submit', function(e) {
+        const price = document.getElementById('itemPrice').value;
+        const category = document.getElementById('itemCategory').value;
+        
+        if (price <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid price greater than 0');
+            return;
+        }
+        
+        if (!category) {
+            e.preventDefault();
+            alert('Please select a category');
+            return;
+        }
+    });
+    
+    // Auto-dismiss alerts after 5 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.style.display = 'none', 500);
+        });
+    }, 5000);
+</script>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}

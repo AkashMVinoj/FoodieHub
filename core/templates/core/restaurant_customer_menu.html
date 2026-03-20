@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ restaurant.name }} Menu - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .restaurant-menu-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    
+    .restaurant-header {
+        background: linear-gradient(135deg, #fff5f5, #ffffff);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .restaurant-header-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 20px;
+        background: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+    }
+    
+    .restaurant-header-info h1 {
+        font-size: 32px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .restaurant-header-meta {
+        display: flex;
+        gap: 20px;
+        color: #666;
+    }
+    
+    .menu-categories {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+    
+    .category-tab {
+        padding: 8px 20px;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-radius: 30px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.3s;
+    }
+    
+    .category-tab:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+    
+    .category-tab.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    
+    .menu-items-section {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    
+    .menu-items-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .menu-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border: 1px solid #f0f0f0;
+        border-radius: 15px;
+        transition: all 0.3s;
+    }
+    
+    .menu-item:hover {
+        border-color: var(--primary);
+        box-shadow: 0 5px 15px rgba(255,107,107,0.1);
+    }
+    
+    .menu-item-info h4 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .menu-item-info p {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    
+    .menu-item-price {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .item-action-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .item-action-btn:hover {
+        background: var(--primary-dark);
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="restaurant-menu-container">
+    <!-- Restaurant Header -->
+    <div class="restaurant-header">
+        <div class="restaurant-header-image">
+            {% if restaurant.image %}
+                <img src="{{ restaurant.image.url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px;">
+            {% else %}
+                🍔
+            {% endif %}
+        </div>
+        <div class="restaurant-header-info">
+            <h1>{{ restaurant.name }}</h1>
+            <div class="restaurant-header-meta">
+                <span><i class="bi bi-geo-alt"></i> {{ restaurant.city }}</span>
+                <span><i class="bi bi-telephone"></i> {{ restaurant.phone }}</span>
+                <span><i class="bi bi-star-fill" style="color: #ffc107;"></i> 4.5</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Menu Categories -->
+    <div class="menu-categories">
+        <span class="category-tab active">All Items</span>
+        <span class="category-tab">Burgers</span>
+        <span class="category-tab">Pizza</span>
+        <span class="category-tab">Drinks</span>
+        <span class="category-tab">Desserts</span>
+    </div>
+    
+    <!-- Menu Items -->
+    <div class="menu-items-section">
+        <h2 style="margin-bottom: 20px;">Menu Items</h2>
+        <div class="menu-items-grid">
+            {% for item in menu_items %}
+            <div class="menu-item">
+                <div class="menu-item-info">
+                    <h4>{{ item.name }}</h4>
+                    <p>{{ item.description|truncatewords:10 }}</p>
+                    <span class="menu-item-price">${{ item.price }}</span>
+                </div>
+                <button class="item-action-btn"onclick="addItemToCart('{{ item.id }}', '{{ item.name }}', {{ item.price }})">
+                    <i class="bi bi-cart-plus"></i> Add
+                </button>
+            </div>
+            {% empty %}
+            <p style="grid-column: 1/-1; text-align: center; color: #666; padding: 40px;">
+                No menu items available for this restaurant.
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function addItemToCart(itemId, itemName, price) {
+        alert(`Added ${itemName} to cart!`);
+        // Here you would implement actual cart functionality
+    }
+</script>
+{% endblock %}

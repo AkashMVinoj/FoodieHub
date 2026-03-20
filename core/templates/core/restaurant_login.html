@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Restaurant Login - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .login-section {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        padding: 60px 0;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+    .login-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+        max-width: 450px;
+        margin: 0 auto;
+    }
+    .login-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    .login-header h2 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .login-body {
+        padding: 40px;
+        background: white;
+    }
+    .btn-login {
+        background: #ff6b6b;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        border: none;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    .btn-login:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+    }
+    .signup-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+    .signup-link a {
+        color: #ff6b6b;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+
+<section class="login-section">
+    <div class="container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>🍔 Restaurant Login</h2>
+                <p>Access your restaurant dashboard</p>
+            </div>
+            <div class="login-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="POST" action="{% url 'restaurant_login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" placeholder="Enter your username" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="mb-3 text-end">
+                        <a href="#" style="color: #ff6b6b; text-decoration: none; font-size: 14px;">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn-login">Login to Dashboard</button>
+                </form>
+                
+                <div class="signup-link">
+                    <p class="mb-0">New restaurant? <a href="{% url 'restaurant_signup' %}">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

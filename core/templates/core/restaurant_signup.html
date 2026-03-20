@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Restaurant Sign Up - FoodieExpress{% endblock %}
+
+{% block content %}
+<style>
+    .signup-section {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        padding: 60px 0;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    }
+    .signup-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .signup-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+    }
+    .signup-header h2 {
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .signup-header p {
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+    .signup-body {
+        padding: 40px;
+        background: white;
+    }
+    .form-label {
+        font-weight: 500;
+        color: #495057;
+        margin-bottom: 8px;
+    }
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 15px;
+        transition: all 0.3s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 0 0.2rem rgba(255,107,107,0.25);
+    }
+    .btn-signup {
+        background: #ff6b6b;
+        color: white;
+        padding: 14px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        width: 100%;
+        transition: all 0.3s;
+    }
+    .btn-signup:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+    }
+    .login-link {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 2px solid #e9ecef;
+    }
+    .login-link a {
+        color: #ff6b6b;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+    .password-hint {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+    .form-check-input:checked {
+        background-color: #ff6b6b;
+        border-color: #ff6b6b;
+    }
+    @media (max-width: 768px) {
+        .signup-body {
+            padding: 25px;
+        }
+    }
+</style>
+
+<section class="signup-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="signup-card">
+                    <div class="signup-header">
+                        <h2>🍔 Partner with FoodieExpress</h2>
+                        <p>Join 500+ restaurants and grow your business</p>
+                    </div>
+                    <div class="signup-body">
+                        <form method="POST" action="{% url 'restaurant_signup' %}">
+                            {% csrf_token %}
+                            
+                            <!-- Restaurant Information -->
+                            <h5 class="mb-3" style="color: #ff6b6b;">Restaurant Information</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Restaurant Name *</label>
+                                    <input type="text" class="form-control" name="restaurant_name" placeholder="e.g., Burger Palace" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Restaurant Type *</label>
+                                    <select class="form-select" name="restaurant_type" required>
+                                        <option value="">Select type</option>
+                                        <option value="fast_food">Fast Food</option>
+                                        <option value="fine_dining">Fine Dining</option>
+                                        <option value="cafe">Cafe</option>
+                                        <option value="bakery">Bakery</option>
+                                        <option value="food_truck">Food Truck</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Restaurant Address *</label>
+                                    <input type="text" class="form-control" name="address" placeholder="Street address, building number" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">City *</label>
+                                    <input type="text" class="form-control" name="city" placeholder="e.g., New York" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">State *</label>
+                                    <input type="text" class="form-control" name="state" placeholder="e.g., NY" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" name="phone" placeholder="+1 234 567 8900" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Cuisine Type *</label>
+                                    <select class="form-select" name="cuisine" required>
+                                        <option value="">Select cuisine</option>
+                                        <option value="italian">Italian</option>
+                                        <option value="chinese">Chinese</option>
+                                        <option value="mexican">Mexican</option>
+                                        <option value="indian">Indian</option>
+                                        <option value="japanese">Japanese</option>
+                                        <option value="american">American</option>
+                                        <option value="mediterranean">Mediterranean</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Owner Information -->
+                            <h5 class="mb-3" style="color: #ff6b6b;">Owner Information</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" name="owner_name" placeholder="Your full name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Username *</label>
+                                    <input type="text" class="form-control" name="username" placeholder="Choose a username" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control" name="email" placeholder="your@email.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Password *</label>
+                                    <input type="password" class="form-control" name="password1" placeholder="********" required>
+                                    <div class="password-hint">Minimum 8 characters</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Confirm Password *</label>
+                                    <input type="password" class="form-control" name="password2" placeholder="********" required>
+                                </div>
+                            </div>
+
+                            <!-- Terms and Conditions -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="terms" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" style="color: #ff6b6b;">Terms & Conditions</a> and 
+                                        <a href="#" style="color: #ff6b6b;">Privacy Policy</a> *
+                                    </label>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="updates" id="updates">
+                                    <label class="form-check-label" for="updates">
+                                        I want to receive updates and offers via email
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn-signup">
+                                Register Your Restaurant
+                            </button>
+
+                            <div class="login-link">
+                                <p class="mb-0">Already have an account? <a href="{% url 'restaurant_login' %}">Login here</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

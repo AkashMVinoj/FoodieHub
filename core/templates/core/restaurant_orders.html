@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Orders - {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<style>
+    .orders-container {
+        padding: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .header-section h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .back-btn {
+        background: #e9ecef;
+        color: #495057;
+        padding: 10px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .back-btn:hover {
+        background: #dee2e6;
+        transform: translateX(-5px);
+    }
+    
+    .orders-table-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        overflow-x: auto;
+    }
+    
+    .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .orders-table th {
+        padding: 15px;
+        text-align: left;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    
+    .orders-table td {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .customer-info {
+        font-weight: 500;
+    }
+    
+    .customer-phone {
+        font-size: 12px;
+        color: #6c757d;
+    }
+    
+    .items-list {
+        font-size: 13px;
+        color: #495057;
+    }
+    
+    .order-total {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-confirmed {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-preparing {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+    
+    .status-ready {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-delivered {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .order-time {
+        color: #6c757d;
+        font-size: 13px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        color: #666;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ccc;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        font-size: 24px;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+    
+    @media (max-width: 768px) {
+        .orders-container {
+            padding: 20px;
+        }
+        
+        .header-section {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .orders-table th,
+        .orders-table td {
+            padding: 10px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<div class="orders-container">
+    <div class="header-section">
+        <h1>
+            <i class="bi bi-receipt" style="color: var(--primary); margin-right: 10px;"></i>
+            Orders
+        </h1>
+        <a href="{% url 'restaurant_dashboard' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    <div class="orders-table-container">
+        {% if orders %}
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong>{{ order.order_number }}</strong></td>
+                        <td>
+                            <div class="customer-info">{{ order.customer_name }}</div>
+                            <div class="customer-phone">{{ order.customer_phone }}</div>
+                        </td>
+                        <td>
+                            <div class="items-list">
+                                {% for item in order.items.all %}
+                                    {{ item.quantity }}x {{ item.item_name }}<br>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td><span class="order-total">${{ order.total }}</span></td>
+                        <td>
+                            <span class="status-badge status-{{ order.status }}">
+                                {% if order.status == 'pending' %}⏳ Pending
+                                {% elif order.status == 'confirmed' %}✅ Confirmed
+                                {% elif order.status == 'preparing' %}👨‍🍳 Preparing
+                                {% elif order.status == 'ready' %}🛵 Ready for Pickup
+                                {% elif order.status == 'delivered' %}✅ Delivered
+                                {% elif order.status == 'cancelled' %}❌ Cancelled
+                                {% else %}{{ order.status|title }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="order-time">
+                            <i class="bi bi-clock"></i> {{ order.created_at|time }}
+                            <br><small>{{ order.created_at|date:"M d" }}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h3>No orders yet</h3>
+                <p>When customers place orders, they'll appear here</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
